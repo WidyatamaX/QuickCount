@@ -1,3 +1,6 @@
+COMING SOON GW LAGI MALES NGERJAIN
+
+
 # Defisit Harian
 
 Aplikasi pencatatan keuangan pribadi **offline-first** untuk Android. Tanpa akun, tanpa cloud, tanpa pelacakan — semua data tersimpan lokal di perangkat (IndexedDB/Dexie).
