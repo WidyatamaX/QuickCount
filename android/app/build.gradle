@@ -5,7 +5,6 @@ plugins {
 android {
     namespace "com.defisitharian.app"
     compileSdk rootProject.ext.compileSdkVersion
-    ndkVersion "26.3.11579264"
 
     defaultConfig {
         applicationId "com.defisitharian.app"
