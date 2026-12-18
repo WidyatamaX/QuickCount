@@ -18,14 +18,6 @@ Aplikasi pencatatan keuangan pribadi **offline-first** untuk Android (Rust nativ
 - serde / serde_json
 - Android NativeActivity (cargo-ndk + Gradle)
 
-## Build desktop (Windows)
-
-```powershell
-cargo build --release
-```
-
-Binary: `target/release/defisit-harian.exe` (salin ke `dist/` bila perlu).
-
 ## Build Android (lokal)
 
 Prereq: Android SDK + NDK 26.3.11579264, JDK 17, Rust targets `aarch64-linux-android` dan `armv7-linux-androideabi`, `cargo-ndk`.
