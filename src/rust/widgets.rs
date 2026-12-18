@@ -1,4 +1,4 @@
-use defisit_harian::types::{Category, ThemeId};
+use crate::types::{Category, ThemeId};
 use eframe::egui::{self, pos2, vec2, Align2, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, Response, Sense, Stroke, StrokeKind, Ui, Vec2};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -336,9 +336,9 @@ pub fn meta_pair(ui: &mut Ui, key: &str, value: &str, color: Color32, p: &Palett
 
 pub fn signed_compact(net: i64) -> String {
     if net > 0 {
-        format!("+{}", defisit_harian::format::format_compact_axis(net))
+        format!("+{}", crate::format::format_compact_axis(net))
     } else {
-        defisit_harian::format::format_compact_axis(net)
+        crate::format::format_compact_axis(net)
     }
 }
 

@@ -4,26 +4,94 @@ use crate::widgets::{
     alpha, bold, category_color, draw_icon, hex, icon_button, label, mix, mono, paint_button, palette,
     pill, prop, signed_compact, stat_cell, switch, DraftTx, Icon, ModalKind, Palette, TxFilter,
 };
-use defisit_harian::backup::{make_backup_payload, parse_and_validate_backup_json};
-use defisit_harian::charts::{build_balance_area_series, build_ohlc_candles};
-use defisit_harian::finance::{
+use crate::backup::{make_backup_payload, parse_and_validate_backup_json};
+use crate::charts::{build_balance_area_series, build_ohlc_candles};
+use crate::finance::{
     calculate_balance_summary, create_calibration_transaction, sort_transactions_newest_first, MAX_IDR_AMOUNT,
 };
-use defisit_harian::format::{
+use crate::format::{
     format_compact_axis, format_date_iso_wib, format_date_short, format_datetime_input_wib, format_idr,
     format_long_date_id, format_pnl_percent, format_signed_idr, format_time_hm_wib, now_unix_ms,
     parse_datetime_input_wib,
 };
-use defisit_harian::storage::{default_db_path, load_db, save_db, LocalDb};
-use defisit_harian::types::{
+use crate::storage::{default_db_path, load_db, save_db, LocalDb};
+use crate::types::{
     default_categories, find_category, theme_copy, ActiveTab, BackupPayload, BalanceSummary, CandleTimeframe,
     CashflowDirection, Category, PeriodFilter, ThemeCopy, ThemeId, Transaction, TransactionType,
 };
 use eframe::egui::{
-    self, pos2, vec2, Align, Align2, Color32, CornerRadius, FontId, Frame, Id, Layout, Margin, Order, Rect,
-    RichText, Sense, Stroke, StrokeKind, Ui,
+    self, pos2, vec2, Align, Align2, Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId,
+    Frame, Id, Layout, Margin, Order, Rect, RichText, Sense, Stroke, StrokeKind, Ui,
 };
 use std::path::PathBuf;
+
+pub fn setup_fonts(ctx: &egui::Context) {
+    let mut fonts = FontDefinitions::default();
+    let proportional_defaults = fonts
+        .families
+        .get(&FontFamily::Proportional)
+        .cloned()
+        .unwrap_or_default();
+    let mut bold_list = proportional_defaults;
+
+    // Use system fonts when present; egui defaults stay as fallback.
+    let candidates: &[(&str, &[&str])] = &[
+        (
+            "ui",
+            &[
+                "C:\\Windows\\Fonts\\segoeui.ttf",
+                "C:\\Windows\\Fonts\\arial.ttf",
+                "/system/fonts/Roboto-Regular.ttf",
+                "/system/fonts/RobotoCondensed-Regular.ttf",
+            ],
+        ),
+        (
+            "ui-bold",
+            &[
+                "C:\\Windows\\Fonts\\segoeuib.ttf",
+                "C:\\Windows\\Fonts\\seguisb.ttf",
+                "C:\\Windows\\Fonts\\arialbd.ttf",
+                "/system/fonts/Roboto-Bold.ttf",
+                "/system/fonts/RobotoCondensed-Bold.ttf",
+            ],
+        ),
+        (
+            "mono",
+            &[
+                "C:\\Windows\\Fonts\\consola.ttf",
+                "C:\\Windows\\Fonts\\lucon.ttf",
+                "/system/fonts/DroidSansMono.ttf",
+                "/system/fonts/RobotoMono-Regular.ttf",
+            ],
+        ),
+    ];
+    for (name, paths) in candidates {
+        if let Some(bytes) = paths.iter().find_map(|p| std::fs::read(p).ok()) {
+            fonts
+                .font_data
+                .insert((*name).to_owned(), std::sync::Arc::new(FontData::from_owned(bytes)));
+        }
+    }
+    if fonts.font_data.contains_key("ui") {
+        fonts
+            .families
+            .entry(FontFamily::Proportional)
+            .or_default()
+            .insert(0, "ui".to_owned());
+    }
+    if fonts.font_data.contains_key("ui-bold") {
+        bold_list.insert(0, "ui-bold".to_owned());
+    }
+    fonts.families.insert(FontFamily::Name("bold".into()), bold_list);
+    if fonts.font_data.contains_key("mono") {
+        fonts
+            .families
+            .entry(FontFamily::Monospace)
+            .or_default()
+            .insert(0, "mono".to_owned());
+    }
+    ctx.set_fonts(fonts);
+}
 
 enum RowAction {
     Edit(String),
@@ -449,6 +517,7 @@ impl DefisitApp {
         );
         let candles = build_ohlc_candles(&self.db.transactions, self.candle_tf, now);
         let area = build_balance_area_series(&self.db.transactions, self.period, now);
+        let has_tx = !self.db.transactions.is_empty();
         let last_candle = candles.last().copied();
         let pnl_positive = summary.period_pnl_percent >= 0.0;
         let pnl_color = if pnl_positive { p.positive } else { p.negative };
@@ -545,6 +614,7 @@ impl DefisitApp {
                     let total = ui.available_width();
                     ui.horizontal(|ui| {
                         ui.vertical(|ui| {
+                            ui.spacing_mut().item_spacing.y = 2.0;
                             ui.set_width((total - 136.0).max(140.0));
                             label(ui, copy.balance_label, 9.5, p.muted, prop());
                             ui.add_space(1.0);
@@ -576,6 +646,7 @@ impl DefisitApp {
                             );
                         });
                         ui.vertical(|ui| {
+                            ui.spacing_mut().item_spacing.y = 2.0;
                             ui.set_width(132.0);
                             let high = last_candle.map(|c| c.high).unwrap_or(0);
                             let low = last_candle.map(|c| c.low).unwrap_or(0);
@@ -704,36 +775,63 @@ impl DefisitApp {
                         label(ui, info, 9.5, p.muted, mono());
                     });
                 });
-                draw_chart(
-                    ui,
-                    p,
-                    crypto,
-                    &area,
-                    &candles,
-                    &mut self.chart_zoom,
-                    &mut self.chart_pan,
-                    (self.show_ma7, self.show_ma25, self.show_ma99, self.show_vol),
-                    ma_colors,
-                );
-                ui.add_space(2.0);
-                if crypto {
-                    ui.horizontal_wrapped(|ui| {
-                        if pill(ui, "MA7", self.show_ma7, p, p.radius_btn, 24.0, 10.0).clicked() {
-                            self.show_ma7 = !self.show_ma7;
-                        }
-                        if pill(ui, "MA25", self.show_ma25, p, p.radius_btn, 24.0, 10.0).clicked() {
-                            self.show_ma25 = !self.show_ma25;
-                        }
-                        if pill(ui, "MA99", self.show_ma99, p, p.radius_btn, 24.0, 10.0).clicked() {
-                            self.show_ma99 = !self.show_ma99;
-                        }
-                        if pill(ui, "VOL", self.show_vol, p, p.radius_btn, 24.0, 10.0).clicked() {
-                            self.show_vol = !self.show_vol;
-                        }
-                    });
-                    label(ui, "Scroll = zoom · drag = pan · double-click = reset", 9.0, p.muted, prop());
+                if has_tx {
+                    draw_chart(
+                        ui,
+                        p,
+                        crypto,
+                        &area,
+                        &candles,
+                        &mut self.chart_zoom,
+                        &mut self.chart_pan,
+                        (self.show_ma7, self.show_ma25, self.show_ma99, self.show_vol),
+                        ma_colors,
+                    );
+                    ui.add_space(2.0);
+                    if crypto {
+                        ui.horizontal_wrapped(|ui| {
+                            if pill(ui, "MA7", self.show_ma7, p, p.radius_btn, 24.0, 10.0).clicked() {
+                                self.show_ma7 = !self.show_ma7;
+                            }
+                            if pill(ui, "MA25", self.show_ma25, p, p.radius_btn, 24.0, 10.0).clicked() {
+                                self.show_ma25 = !self.show_ma25;
+                            }
+                            if pill(ui, "MA99", self.show_ma99, p, p.radius_btn, 24.0, 10.0).clicked() {
+                                self.show_ma99 = !self.show_ma99;
+                            }
+                            if pill(ui, "VOL", self.show_vol, p, p.radius_btn, 24.0, 10.0).clicked() {
+                                self.show_vol = !self.show_vol;
+                            }
+                        });
+                        label(ui, "Scroll = zoom · drag = pan · double-click = reset", 9.0, p.muted, prop());
+                    } else {
+                        label(ui, "Area saldo harian · scroll zoom · drag pan · double-click reset", 9.5, p.muted, prop());
+                    }
                 } else {
-                    label(ui, "Area saldo harian · scroll zoom · drag pan · double-click reset", 9.5, p.muted, prop());
+                    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 168.0), Sense::hover());
+                    let painter = ui.painter();
+                    painter.circle_stroke(rect.center() - vec2(0.0, 18.0), 18.0, Stroke::new(1.4_f32, p.border));
+                    painter.text(
+                        rect.center() - vec2(0.0, 18.0),
+                        Align2::CENTER_CENTER,
+                        "+",
+                        FontId::new(22.0, bold()),
+                        p.muted,
+                    );
+                    painter.text(
+                        rect.center() + vec2(0.0, 8.0),
+                        Align2::CENTER_CENTER,
+                        "Belum ada transaksi",
+                        FontId::new(12.5, bold()),
+                        p.ink,
+                    );
+                    painter.text(
+                        rect.center() + vec2(0.0, 26.0),
+                        Align2::CENTER_CENTER,
+                        format!("Tekan {} untuk mulai mencatat", copy.btn_add_income),
+                        FontId::new(10.0, prop()),
+                        p.muted,
+                    );
                 }
             });
 
@@ -1257,8 +1355,11 @@ fn default_export_path() -> String {
     let ms = now_unix_ms();
     let local_ms = ms + 7 * 3_600_000;
     let days = local_ms.div_euclid(86_400_000);
-    let (y, m, d) = defisit_harian::format::civil_from_days(days);
-    format!("dist/defisit-harian-backup-{y:04}-{m:02}-{d:02}.json")
+    let (y, m, d) = crate::format::civil_from_days(days);
+    crate::storage::data_dir()
+        .join(format!("defisit-harian-backup-{y:04}-{m:02}-{d:02}.json"))
+        .to_string_lossy()
+        .to_string()
 }
 
 fn stat_card(ui: &mut Ui, width: f32, caption: &str, value: &str, color: Color32, p: &Palette) {

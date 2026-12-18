@@ -1,85 +1,52 @@
-COMING SOON GW LAGI MALES NGERJAIN
+﻿# Defisit Harian
 
-
-# Defisit Harian
-
-Aplikasi pencatatan keuangan pribadi **offline-first** untuk Android. Tanpa akun, tanpa cloud, tanpa pelacakan — semua data tersimpan lokal di perangkat (IndexedDB/Dexie).
+Aplikasi pencatatan keuangan pribadi **offline-first** untuk Android (Rust native, eframe/egui). Tanpa akun, tanpa cloud, tanpa pelacakan. Data tersimpan lokal di perangkat.
 
 ## Fitur
 
-- **Dashboard saldo real-time** — ringkasan saldo, pemasukan, pengeluaran, net cashflow per periode (Hari ini/7H/30H/3B/1T/Semua).
-- **Grafik tren** — area chart saldo harian + mode candlestick OHLC (1D/1W/1M) untuk tema Crypto Terminal.
-- **Riwayat transaksi** — pencarian, filter periode, edit/hapus, grup per hari.
-- **Kalibrasi saldo** — koreksi saldo tanpa memalsukan riwayat pemasukan/pengeluaran.
-- **3 tema** — `default` (Standar), `cute-pink` (Cute Pink), `crypto-larp` (Crypto Terminal), via CSS variables.
-- **Backup/restore** — ekspor & impor JSON lokal (divalidasi schema).
+- Dashboard saldo, pemasukan, pengeluaran, net cashflow per periode (Hari ini/7H/30H/Semua).
+- Grafik interaktif: candlestick OHLC + volume + MA (1D/1W/1M) untuk tema Crypto Terminal; area chart untuk tema Default/Cute Pink.
+- Riwayat transaksi: cari, filter tipe, edit/hapus, grup per hari.
+- Kalibrasi saldo (delta, nominal terkunci saat edit).
+- 3 tema: `default`, `cute-pink`, `crypto-larp`.
+- Backup/restore JSON lokal (validasi skema).
 
 ## Stack
 
-- React 18 + TypeScript + Vite
-- Tailwind CSS + CSS variables (`data-theme`)
-- Dexie (IndexedDB)
-- Capacitor 6 (Android WebView)
-- lightweight-charts, lucide-react
-- Font lokal via `@fontsource-variable/*` (tidak butuh internet saat runtime)
+- Rust (edition 2021)
+- eframe 0.31 / egui (glow)
+- serde / serde_json
+- Android NativeActivity (cargo-ndk + Gradle)
 
-## Menjalankan (web dev)
+## Build desktop (Windows)
 
-```bash
-npm install
-npm run dev
+```powershell
+cargo build --release
 ```
 
-## Test & build
+Binary: `target/release/defisit-harian.exe` (salin ke `dist/` bila perlu).
 
-```bash
-npm run test:core   # self-check assert/strict untuk logika inti
-npm run build       # tsc -b && vite build -> dist/
-npm run preview
+## Build Android (lokal)
+
+Prereq: Android SDK + NDK 26.3.11579264, JDK 17, Rust targets `aarch64-linux-android` dan `armv7-linux-androideabi`, `cargo-ndk`.
+
+```powershell
+$env:JAVA_HOME="R:\PROJECT\Softwate\QuickCount\.toolchain\jdk"
+$env:ANDROID_HOME="R:\PROJECT\Softwate\QuickCount\.toolchain\android-sdk"
+$env:ANDROID_NDK_HOME="$env:ANDROID_HOME\ndk\26.3.11579264"
+cargo ndk -t arm64-v8a -t armeabi-v7a -o android/app/src/main/jniLibs build --release
+cd android; .\gradlew assembleDebug
 ```
 
-## Build APK Android
+Output: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-Prereq: Node 20+, JDK 17, Android SDK (platform-tools, platforms;android-34, build-tools;34.0.0).
+## CI
 
-```bash
-npm install
-npm run test:core
-npm run build
-npx cap sync android
-cd android && ./gradlew assembleRelease   # atau assembleDebug
-```
+- `.github/workflows/android-apk.yml` — build APK Rust+NDK, upload artifact, attach ke release `latest-debug` saat push `main`.
 
-Di Windows tanpa Android Studio, repo ini juga menyertakan helper lokal (gitignored):
-
-```bash
-python scripts/setup-android-sdk.py   # unduh JDK+cmdline-tools ke .toolchain/
-python scripts/build-apk.py           # build + cap sync + gradle assembleRelease
-```
-
-Output: `android/app/build/outputs/apk/release/app-release.apk`.  
-Signing release membaca `android/keystore.properties` (gitignored); jika tidak ada, Gradle fallback ke debug signing.
-
-## CI / Deploy GitHub
-
-- `.github/workflows/release-apk.yml` — build APK pada push tag `v*` / workflow_dispatch, upload artifact + attach ke GitHub Release.
-- `.github/workflows/deploy-pages.yml` — build web + deploy ke GitHub Pages pada push `main`.
-
-Aktifkan GitHub Pages: **Settings → Pages → Source: GitHub Actions**.
-
-## Struktur (sesuai implementasi aktual)
+## Struktur
 
 ```
-src/
-  core/        finance, charts, backup, db, format, self-check
-  components/  AppShell, Charts, Modals, SettingsView, Icon
-  constants/   categories, themes
-  types/       index.ts
-  main.tsx, styles.css
-android/       proyek Capacitor Android
-scripts/       setup-android-sdk.py, build-apk.py, gen_icons.py
+src/rust/   app, chart_ui, modal, widgets, finance, charts, backup, storage, types, format
+android/    proyek Gradle NativeActivity (memuat libdefisit_harian.so)
 ```
-
-## Privasi
-
-Offline-first. Tidak ada telemetry, tidak ada request jaringan saat runtime (font & aset dibundle). Backup adalah file JSON yang Anda kontrol sendiri.

@@ -1,9 +1,9 @@
 use crate::widgets::{alpha, bold, hex, mix, mono, prop, Palette};
-use defisit_harian::charts::compute_moving_average;
-use defisit_harian::format::{
+use crate::charts::compute_moving_average;
+use crate::format::{
     format_compact_axis, format_date_axis, format_date_short_with_year, format_idr,
 };
-use defisit_harian::types::{AreaPoint, OhlcCandle};
+use crate::types::{AreaPoint, OhlcCandle};
 use eframe::egui::{
     self, pos2, vec2, Align2, Color32, CornerRadius, FontId, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui,
 };

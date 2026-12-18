@@ -2,9 +2,9 @@ use crate::widgets::{
     alpha, bold, category_button, hex, icon_button, label, mono, paint_button, pill, prop,
     DraftTx, Icon, ModalKind, Palette,
 };
-use defisit_harian::finance::MAX_IDR_AMOUNT;
-use defisit_harian::format::{format_datetime_short, format_idr, format_signed_idr};
-use defisit_harian::types::{BackupPayload, Category, ThemeCopy, Transaction};
+use crate::finance::MAX_IDR_AMOUNT;
+use crate::format::{format_datetime_short, format_idr, format_signed_idr};
+use crate::types::{BackupPayload, Category, ThemeCopy, Transaction};
 use eframe::egui::{
     self, vec2, Align, CornerRadius, FontId, Key, Layout, Margin, RichText, Stroke, Ui,
 };
@@ -223,8 +223,8 @@ pub fn tx_modal_body(
             if let Some(tx) = editing_tx {
                 label(ui, "Nominal kalibrasi (terkunci)", 10.5, p.muted, prop());
                 let col = match tx.direction {
-                    defisit_harian::types::CashflowDirection::In => p.positive,
-                    defisit_harian::types::CashflowDirection::Out => p.negative,
+                    crate::types::CashflowDirection::In => p.positive,
+                    crate::types::CashflowDirection::Out => p.negative,
                 };
                 label(ui, format_signed_idr(tx.amount, tx.direction), 26.0, col, big_family);
                 label(ui, format!("Waktu: {}", format_datetime_short(tx.timestamp)), 10.5, p.muted, mono());
@@ -393,7 +393,7 @@ pub fn delete_modal_body(
         .inner_margin(Margin::symmetric(10, 8))
         .show(ui, |ui| {
             let name = cat.map(|c| c.name.as_str()).unwrap_or(copy.calibration_badge);
-            let col = if tx.direction == defisit_harian::types::CashflowDirection::In { p.positive } else { p.negative };
+            let col = if tx.direction == crate::types::CashflowDirection::In { p.positive } else { p.negative };
             label(ui, name, 12.5, p.ink, bold());
             if !tx.note.is_empty() {
                 label(ui, &tx.note, 11.0, p.muted, prop());

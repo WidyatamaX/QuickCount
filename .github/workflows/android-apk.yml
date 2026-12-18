@@ -1,8 +1,8 @@
-name: Build Android APK
+﻿name: Build Android APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -14,31 +14,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: '20'
-          cache: 'npm'
+          targets: aarch64-linux-android,armv7-linux-androideabi
 
       - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
-      # Runner ubuntu-latest sudah punya Android SDK; cukup arahkan ke sana.
-      - name: Locate Android SDK
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK + cargo-ndk
         run: |
-          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
-          ls "$ANDROID_SDK_ROOT/platforms" || true
+          sdkmanager "ndk;26.3.11579264"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          cargo install cargo-ndk --locked
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build web
-        run: npm run build
-
-      - name: Sync Capacitor Android
-        run: npx cap sync android
+      - name: Build Rust Android libs
+        run: |
+          cargo ndk -t arm64-v8a -t armeabi-v7a -o android/app/src/main/jniLibs build --release
 
       - name: Build debug APK
         working-directory: android

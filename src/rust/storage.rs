@@ -1,7 +1,27 @@
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use serde::{Deserialize, Serialize};
 use crate::types::{default_categories, AppSettings, Category, Transaction};
+
+static DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
+
+pub fn set_data_dir(path: PathBuf) {
+    let _ = DATA_DIR.set(path);
+}
+
+pub fn data_dir() -> PathBuf {
+    if let Some(path) = DATA_DIR.get() {
+        return path.clone();
+    }
+    if let Ok(appdata) = std::env::var("APPDATA") {
+        PathBuf::from(appdata).join("DefisitHarian")
+    } else if let Ok(home) = std::env::var("HOME") {
+        PathBuf::from(home).join(".defisit-harian")
+    } else {
+        PathBuf::from(".")
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -22,13 +42,7 @@ impl Default for LocalDb {
 }
 
 pub fn default_db_path() -> PathBuf {
-    if let Ok(appdata) = std::env::var("APPDATA") {
-        PathBuf::from(appdata).join("DefisitHarian").join("data.json")
-    } else if let Ok(home) = std::env::var("HOME") {
-        PathBuf::from(home).join(".defisit-harian").join("data.json")
-    } else {
-        PathBuf::from("defisit-harian-data.json")
-    }
+    data_dir().join("data.json")
 }
 
 pub fn load_db(path: &Path) -> Result<LocalDb, String> {
