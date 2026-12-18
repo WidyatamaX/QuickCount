@@ -1,4 +1,4 @@
-﻿# Defisit Harian
+# QuickCount
 
 Aplikasi pencatatan keuangan pribadi **offline-first** untuk Android (Rust native, eframe/egui). Tanpa akun, tanpa cloud, tanpa pelacakan. Data tersimpan lokal di perangkat.
 
@@ -40,5 +40,5 @@ Output: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ```
 src/rust/   app, chart_ui, modal, widgets, finance, charts, backup, storage, types, format
-android/    proyek Gradle NativeActivity (memuat libdefisit_harian.so)
+android/    proyek Gradle NativeActivity (memuat libquickcount.so)
 ```

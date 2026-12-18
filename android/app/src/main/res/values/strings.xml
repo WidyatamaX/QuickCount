@@ -1,5 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Defisit Harian</string>
-    <string name="title_activity_main">Defisit Harian</string>
+    <string name="app_name">QuickCount</string>
+    <string name="title_activity_main">QuickCount</string>
 </resources>

@@ -20,7 +20,7 @@
 
             <meta-data
                 android:name="android.app.lib_name"
-                android:value="defisit_harian" />
+                android:value="quickcount" />
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

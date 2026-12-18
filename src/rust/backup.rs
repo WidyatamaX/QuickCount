@@ -5,8 +5,8 @@ pub fn parse_and_validate_backup_json(text: &str) -> Result<BackupPayload, Strin
     let payload: BackupPayload =
         serde_json::from_str(text).map_err(|e| format!("Format JSON backup tidak valid: {e}"))?;
 
-    if payload.app != "defisit-harian" || payload.version != 1 {
-        return Err("File ini bukan backup Defisit Harian versi 1.".to_owned());
+    if payload.app != "quickcount" || payload.version != 1 {
+        return Err("File ini bukan backup QuickCount versi 1.".to_owned());
     }
     if payload.settings.id != "app_settings" {
         return Err("Pengaturan backup tidak valid.".to_owned());
@@ -30,7 +30,7 @@ pub fn make_backup_payload(
     transactions: Vec<Transaction>,
 ) -> BackupPayload {
     BackupPayload {
-        app: "defisit-harian".to_owned(),
+        app: "quickcount".to_owned(),
         version: 1,
         exported_at: format_iso_utc(now_unix_ms()),
         settings,

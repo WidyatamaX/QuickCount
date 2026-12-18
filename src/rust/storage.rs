@@ -15,9 +15,9 @@ pub fn data_dir() -> PathBuf {
         return path.clone();
     }
     if let Ok(appdata) = std::env::var("APPDATA") {
-        PathBuf::from(appdata).join("DefisitHarian")
+        PathBuf::from(appdata).join("QuickCount")
     } else if let Ok(home) = std::env::var("HOME") {
-        PathBuf::from(home).join(".defisit-harian")
+        PathBuf::from(home).join(".quickcount")
     } else {
         PathBuf::from(".")
     }

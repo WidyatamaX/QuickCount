@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace "com.defisitharian.app"
+    namespace "com.quickcount.app"
     compileSdk rootProject.ext.compileSdkVersion
 
     defaultConfig {
-        applicationId "com.defisitharian.app"
+        applicationId "com.quickcount.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

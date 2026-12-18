@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DefisitHarian"
+rootProject.name = "QuickCount"
 include(":app")

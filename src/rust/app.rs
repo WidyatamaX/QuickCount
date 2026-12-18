@@ -98,7 +98,7 @@ enum RowAction {
     Delete(String),
 }
 
-pub struct DefisitApp {
+pub struct QuickCountApp {
     db: LocalDb,
     db_path: PathBuf,
     tab: ActiveTab,
@@ -120,7 +120,7 @@ pub struct DefisitApp {
     show_vol: bool,
 }
 
-impl DefisitApp {
+impl QuickCountApp {
     pub fn new() -> Self {
         let db_path = default_db_path();
         let mut db = load_db(&db_path).unwrap_or_default();
@@ -1274,7 +1274,7 @@ impl DefisitApp {
     }
 }
 
-impl eframe::App for DefisitApp {
+impl eframe::App for QuickCountApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let p = palette(self.theme());
         self.apply_style(ctx, &p);
@@ -1357,7 +1357,7 @@ fn default_export_path() -> String {
     let days = local_ms.div_euclid(86_400_000);
     let (y, m, d) = crate::format::civil_from_days(days);
     crate::storage::data_dir()
-        .join(format!("defisit-harian-backup-{y:04}-{m:02}-{d:02}.json"))
+        .join(format!("quickcount-backup-{y:04}-{m:02}-{d:02}.json"))
         .to_string_lossy()
         .to_string()
 }
@@ -1482,7 +1482,7 @@ fn backup_candidates(current: &str) -> Vec<PathBuf> {
                     continue;
                 }
                 let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
-                if (name.contains("backup") || name.starts_with("defisit")) && !out.iter().any(|q| q == &path) {
+                if (name.contains("backup") || name.starts_with("quickcount")) && !out.iter().any(|q| q == &path) {
                     out.push(path);
                 }
             }

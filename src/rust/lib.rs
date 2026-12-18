@@ -20,11 +20,11 @@ pub fn android_main(app: android_activity::AndroidApp) {
         ..Default::default()
     };
     let _ = eframe::run_native(
-        "Defisit Harian",
+        "QuickCount",
         options,
         Box::new(|cc| {
             app::setup_fonts(&cc.egui_ctx);
-            Ok(Box::new(app::DefisitApp::new()))
+            Ok(Box::new(app::QuickCountApp::new()))
         }),
     );
 }

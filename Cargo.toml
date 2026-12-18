@@ -1,10 +1,10 @@
 [package]
-name = "defisit-harian"
+name = "quickcount"
 version = "0.1.0"
 edition = "2021"
 
 [lib]
-name = "defisit_harian"
+name = "quickcount"
 path = "src/rust/lib.rs"
 crate-type = ["cdylib", "rlib"]
 

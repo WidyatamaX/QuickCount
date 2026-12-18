@@ -207,7 +207,7 @@ pub struct ThemeCopy {
 pub fn theme_copy(theme: ThemeId) -> ThemeCopy {
     match theme {
         ThemeId::Default => ThemeCopy {
-            app_title: "Defisit Harian",
+            app_title: "QuickCount",
             app_subtitle: "Catatan Keuangan Pribadi",
             balance_label: "Total Saldo Saat Ini",
             net_flow_label: "Net Cashflow",

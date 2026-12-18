@@ -1,4 +1,4 @@
-﻿name: Build Android APK
+name: Build QuickCount APK
 
 on:
   push:
@@ -41,19 +41,19 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: defisit-harian-debug-apk
+          name: quickcount-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
       - name: Rename APK on tag
         if: startsWith(github.ref, 'refs/tags/')
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk "defisit-harian-${{ github.ref_name }}.apk"
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "quickcount-${{ github.ref_name }}.apk"
 
       - name: Attach APK to tag release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: defisit-harian-*.apk
+          files: quickcount-*.apk
           generate_release_notes: true
 
       - name: Attach APK to latest commit release (on main push)
@@ -61,7 +61,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-debug
-          name: Defisit Harian Debug APK
+          name: QuickCount Debug APK
           body: Automated debug APK build from ${{ github.sha }}
           prerelease: true
           files: android/app/build/outputs/apk/debug/app-debug.apk
