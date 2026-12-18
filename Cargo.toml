@@ -1,0 +1,23 @@
+[package]
+name = "defisit-harian"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "defisit_harian"
+path = "src/rust/lib.rs"
+
+[[bin]]
+name = "defisit-harian"
+path = "src/rust/main.rs"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
